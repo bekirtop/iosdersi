@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../core/constants.dart';
+import '../../core/app_theme.dart';
+import '../../data/services/medication_service.dart';
 import '../state/message_provider.dart';
 
 class ChatPage extends StatefulWidget {
-  final int currentUserId; // Bizim User ID (8)
-  final int doctorUserId;  // Doktorun User ID'si (Bunu 1 varsayacağız şimdilik)
+  final int currentUserId;
+  final int doctorUserId;
 
   const ChatPage({
     super.key, 
     required this.currentUserId,
-    this.doctorUserId = 1, // Varsayılan olarak Admin/Doktor ID'si 1 olsun
+    this.doctorUserId = 1,
   });
 
   @override
@@ -21,14 +22,39 @@ class ChatPage extends StatefulWidget {
 class _ChatPageState extends State<ChatPage> {
   final _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  bool _isSending = false;
+  int? _patientId;  // Mesajları çekmek için
+  bool _isLoadingPatientId = true;
 
   @override
   void initState() {
     super.initState();
-    // Sayfa açılınca mesajları çek
-    Future.microtask(() => 
-      Provider.of<MessageProvider>(context, listen: false).fetchMessages(widget.currentUserId)
-    );
+    _loadPatientId();
+  }
+
+  Future<void> _loadPatientId() async {
+    final medicationService = MedicationService();
+    final patientId = await medicationService.getPatientIdByUserId(widget.currentUserId);
+    
+    if (mounted) {
+      setState(() {
+        _patientId = patientId;
+        _isLoadingPatientId = false;
+      });
+      
+      // Mesajları patientId ile değil userId ile çekelim
+      // Çünkü Message tablosu User ID kullanıyor
+      if (_patientId != null) {
+        Provider.of<MessageProvider>(context, listen: false).fetchMessages(widget.currentUserId);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _scrollToBottom() {
@@ -41,33 +67,131 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
+  Future<void> _handleSendMessage() async {
+    if (_textController.text.trim().isEmpty) return;
+    
+    setState(() => _isSending = true);
+    final provider = Provider.of<MessageProvider>(context, listen: false);
+    
+    // Message tablosu User ID kullanıyor, patient ID değil!
+    await provider.sendMessage(
+      widget.currentUserId,  // SenderId (User ID)
+      widget.doctorUserId,   // ReceiverId (User ID)
+      _textController.text.trim(),
+    );
+    
+    _textController.clear();
+    setState(() => _isSending = false);
+    _scrollToBottom();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<MessageProvider>(context);
 
-    // Mesaj geldiğinde aşağı kaydır
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
 
+    if (_isLoadingPatientId) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFECE5DD),
+        appBar: AppBar(
+          elevation: 2,
+          backgroundColor: Colors.white,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text("Doktorum"),
+        ),
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text("Mesajlar yükleniyor..."),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_patientId == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFECE5DD),
+        appBar: AppBar(
+          elevation: 2,
+          backgroundColor: Colors.white,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text("Doktorum"),
+        ),
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text("Hasta bilgisi bulunamadı"),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: const Color(0xFFE5DDD5), // WhatsApp arka planımsı renk
+      backgroundColor: const Color(0xFFECE5DD),
       appBar: AppBar(
-        title: const Row(
+        elevation: 2,
+        backgroundColor: Colors.white,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: Colors.grey,
-              child: Icon(Icons.person, color: Colors.white),
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppTheme.primaryColor, width: 2),
+              ),
+              child: const CircleAvatar(
+                radius: 18,
+                backgroundColor: AppTheme.primaryColor,
+                child: Icon(Icons.person, color: Colors.white, size: 20),
+              ),
             ),
-            SizedBox(width: 10),
-            Text("Doktorum", style: TextStyle(color: Colors.black, fontSize: 18)),
+            const SizedBox(width: 12),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Doktorum",
+                  style: TextStyle(
+                    color: Colors.black87,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  "Aktif",
+                  style: TextStyle(
+                    color: Colors.green,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
-        backgroundColor: Colors.white,
-        elevation: 1,
-        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: Column(
         children: [
-          // MESAJ LİSTESİ
+          // Message List
           Expanded(
             child: provider.isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -77,34 +201,54 @@ class _ChatPageState extends State<ChatPage> {
                     itemCount: provider.messages.length,
                     itemBuilder: (context, index) {
                       final msg = provider.messages[index];
-                      // Eğer mesajı gönderen bizsek (userID 8), sağa yasla (yeşil)
-                      // Değilse sola yasla (beyaz)
                       final isMe = msg.senderId == widget.currentUserId;
+                      
+                      // Debug: mesaj gönderen kimliğini görelim
+                      print('📨 Message: ${msg.content.substring(0, msg.content.length > 20 ? 20 : msg.content.length)}... | SenderId: ${msg.senderId} | CurrentUserId: ${widget.currentUserId} | isMe: $isMe');
                       
                       return Align(
                         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                         child: Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.of(context).size.width * 0.75,
+                          ),
                           decoration: BoxDecoration(
-                            color: isMe ? const Color(0xFFDCF8C6) : Colors.white,
+                            gradient: isMe
+                                ? AppTheme.primaryGradient
+                                : null,
+                            color: isMe ? null : Colors.white,
                             borderRadius: BorderRadius.only(
-                              topLeft: const Radius.circular(12),
-                              topRight: const Radius.circular(12),
-                              bottomLeft: isMe ? const Radius.circular(12) : Radius.zero,
-                              bottomRight: isMe ? Radius.zero : const Radius.circular(12),
+                              topLeft: const Radius.circular(16),
+                              topRight: const Radius.circular(16),
+                              bottomLeft: isMe 
+                                  ? const Radius.circular(16) 
+                                  : const Radius.circular(4),
+                              bottomRight: isMe 
+                                  ? const Radius.circular(4) 
+                                  : const Radius.circular(16),
                             ),
                             boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 2, offset: const Offset(0, 1))
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
                             ],
                           ),
-                          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 msg.content,
-                                style: const TextStyle(fontSize: 16),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: isMe ? Colors.white : Colors.black87,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Row(
@@ -112,16 +256,23 @@ class _ChatPageState extends State<ChatPage> {
                                 children: [
                                   Text(
                                     DateFormat('HH:mm').format(msg.createdAt),
-                                    style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isMe 
+                                          ? Colors.white.withOpacity(0.8)
+                                          : Colors.grey[600],
+                                    ),
                                   ),
-                                  if (isMe) ...[
+                                  if (isMe) ...[ 
                                     const SizedBox(width: 4),
                                     Icon(
                                       msg.isRead ? Icons.done_all : Icons.done,
                                       size: 14,
-                                      color: msg.isRead ? Colors.blue : Colors.grey,
-                                    )
-                                  ]
+                                      color: msg.isRead 
+                                          ? Colors.white 
+                                          : Colors.white.withOpacity(0.7),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],
@@ -132,47 +283,86 @@ class _ChatPageState extends State<ChatPage> {
                   ),
           ),
 
-          // MESAJ YAZMA ALANI
+          // Input Area
           Container(
-            padding: const EdgeInsets.all(8),
-            color: Colors.white,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _textController,
-                    decoration: InputDecoration(
-                      hintText: "Mesaj yaz...",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
-                      ),
-                      filled: true,
-                      fillColor: Colors.grey[100],
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                CircleAvatar(
-                  backgroundColor: AppConstants.primaryColor,
-                  radius: 24,
-                  child: IconButton(
-                    icon: const Icon(Icons.send, color: Colors.white, size: 20),
-                    onPressed: () async {
-                      if (_textController.text.trim().isEmpty) return;
-
-                      await provider.sendMessage(
-                        widget.currentUserId, 
-                        widget.doctorUserId, 
-                        _textController.text
-                      );
-                      
-                      _textController.clear();
-                    },
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, -2),
                 ),
               ],
+            ),
+            child: SafeArea(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppTheme.backgroundColor,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: TextField(
+                        controller: _textController,
+                        decoration: InputDecoration(
+                          hintText: "Mesajınızı yazın...",
+                          hintStyle: TextStyle(color: Colors.grey[400]),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 10,
+                          ),
+                        ),
+                        maxLines: null,
+                        textCapitalization: TextCapitalization.sentences,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.primaryColor.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _isSending ? null : _handleSendMessage,
+                        customBorder: const CircleBorder(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: _isSending
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.send,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

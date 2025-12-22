@@ -11,12 +11,12 @@ class MessageProvider with ChangeNotifier {
   List<Message> get messages => _messages;
   bool get isLoading => _isLoading;
 
-  // Mesajları Yükle
-  Future<void> fetchMessages(int patientId) async {
+  // Mesajları Yükle (User ID ile)
+  Future<void> fetchMessages(int userId) async {
     _isLoading = true;
     notifyListeners();
 
-    _messages = await _service.getMessages(patientId);
+    _messages = await _service.getMessages(userId);
     // Mesajları tarihe göre sıralayalım (Eskiden yeniye)
     _messages.sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
@@ -24,16 +24,14 @@ class MessageProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Mesaj Gönder ve Listeye Ekle
+  // Mesaj Gönder ve Listeye Ekle (User ID'leri kullan)
   Future<bool> sendMessage(int senderId, int receiverId, String content) async {
     if (content.trim().isEmpty) return false;
 
     bool success = await _service.sendMessage(senderId, receiverId, content);
     if (success) {
       // Gönderim başarılıysa ekranı yenilemek için listeyi tekrar çekelim
-      // Burada patientId yerine senderId kullanıyoruz çünkü hasta biziz.
-      // (Not: API mantığına göre buraya PatientID (4) veya UserID (8) gerekebilir, 
-      // deneme yanılma ile bulacağız ama şimdilik UserID gönderiyoruz).
+      // senderId User ID olduğu için doğrudan kullanabiliriz
       await fetchMessages(senderId); 
     }
     return success;

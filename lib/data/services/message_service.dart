@@ -5,11 +5,11 @@ import '../models/message.dart';
 class MessageService {
   final ApiService _apiService = ApiService();
 
-  // Mesajları Getir
-  Future<List<Message>> getMessages(int patientId) async {
+  // Mesajları Getir (User ID ile)
+  Future<List<Message>> getMessages(int userId) async {
     try {
-      // Backend'de /list/{patientId} endpointi var
-      final response = await _apiService.client.get('/Message/list/$patientId');
+      // Backend'de /list/{userId} endpointi var - Message tablosu User ID kullanıyor
+      final response = await _apiService.client.get('/Message/list/$userId');
       
       if (response.statusCode == 200) {
         final List data = response.data;

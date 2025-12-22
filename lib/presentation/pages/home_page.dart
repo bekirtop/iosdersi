@@ -125,9 +125,16 @@ class _HomePageState extends State<HomePage> {
                 IconButton(
                   icon: const Icon(Icons.report_problem_outlined, color: Colors.orange),
                   tooltip: "Yan Etki Bildir",
-                  onPressed: () {
+                  onPressed: () async {
                     if (currentUserId != null) {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const SideEffectPage(patientId: 4)));
+                      // Dinamik olarak patient ID'yi bul
+                      final medicationService = Provider.of<MedicationProvider>(context, listen: false).medications;
+                      Navigator.push(
+                        context, 
+                        MaterialPageRoute(
+                          builder: (_) => SideEffectPage(userId: currentUserId!),
+                        ),
+                      );
                     }
                   },
                 ),

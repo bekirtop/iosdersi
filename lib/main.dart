@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 // --- TÜM PROVIDER'LAR BURADA ---
 import 'presentation/state/auth_provider.dart';
 import 'presentation/state/medication_provider.dart';
 import 'presentation/state/side_effect_provider.dart';
-import 'presentation/state/message_provider.dart'; // <--- İŞTE BU EKSİK OLABİLİR
+import 'presentation/state/message_provider.dart';
 
-// Sayfalar ve Sabitler
+// Sayfalar ve Theme
 import 'presentation/pages/login_page.dart';
-import 'core/constants.dart';
+import 'core/app_theme.dart';
 
 void main() {
+  // System UI Overlay Styling
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+    ),
+  );
+  
   runApp(const MyApp());
 }
 
@@ -22,25 +31,15 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // 1. Auth (Giriş)
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        
-        // 2. İlaçlar
         ChangeNotifierProvider(create: (_) => MedicationProvider()),
-        
-        // 3. Yan Etkiler
         ChangeNotifierProvider(create: (_) => SideEffectProvider()),
-        
-        // 4. Mesajlaşma (Chat) - HATANIN SEBEBİ BU SATIRIN EKSİKLİĞİ OLABİLİR
         ChangeNotifierProvider(create: (_) => MessageProvider()), 
       ],
       child: MaterialApp(
-        title: 'Hasta Takip',
+        title: 'Hasta Takip Sistemi',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: AppConstants.primaryColor),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.lightTheme,
         home: const LoginPage(),
       ),
     );

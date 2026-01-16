@@ -10,7 +10,6 @@ class SideEffectProvider with ChangeNotifier {
   List<Map<String, dynamic>> get sideEffects => _sideEffects;
   bool get isLoading => _isLoading;
 
-  // Listeyi Çek
   Future<void> fetchSideEffects(int patientId) async {
     _isLoading = true;
     notifyListeners();
@@ -21,11 +20,9 @@ class SideEffectProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Rapor Et
   Future<bool> report(int patientId, String description, String severity) async {
     bool success = await _service.reportSideEffect(patientId, description, severity);
     if (success) {
-      // Başarılıysa listeyi güncelle
       await fetchSideEffects(patientId);
     }
     return success;

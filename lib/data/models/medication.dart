@@ -35,18 +35,18 @@ class Medication {
 class MedicationDoseSchedule {
   final int id;
   final DateTime scheduledTime;
-  final String? notes; // <--- İŞTE BU EKSİKTİ, EKLENDİ
+  final String? notes; 
   final bool isTaken;
 
   MedicationDoseSchedule({
     required this.id,
     required this.scheduledTime,
-    this.notes, // <--- Constructor'a eklendi
+    this.notes, 
     this.isTaken = false,
   });
 
   factory MedicationDoseSchedule.fromJson(Map<String, dynamic> json) {
-    // Backend'de 'records' listesi doluysa ilaç alınmış demektir.
+    
     bool takenStatus = false;
     if (json['records'] != null && (json['records'] as List).isNotEmpty) {
       takenStatus = (json['records'] as List).any((r) => r['isTaken'] == true);
@@ -55,7 +55,7 @@ class MedicationDoseSchedule {
     return MedicationDoseSchedule(
       id: json['id'],
       scheduledTime: DateTime.tryParse(json['scheduledTime'] ?? '') ?? DateTime.now(),
-      notes: json['notes'], // <--- JSON'dan okumayı ekledik
+      notes: json['notes'], 
       isTaken: takenStatus,
     );
   }

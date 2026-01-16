@@ -1,5 +1,4 @@
 class Validators {
-  // Boş alan kontrolü
   static String? required(String? value, {String field = 'Bu alan'}) {
     if (value == null || value.trim().isEmpty) {
       return '$field boş bırakılamaz';
@@ -7,7 +6,6 @@ class Validators {
     return null;
   }
 
-  // Kullanıcı adı validasyonu
   static String? username(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Kullanıcı adı boş bırakılamaz';
@@ -18,7 +16,6 @@ class Validators {
     return null;
   }
 
-  // Şifre validasyonu
   static String? password(String? value) {
     if (value == null || value.isEmpty) {
       return 'Şifre boş bırakılamaz';
@@ -29,7 +26,6 @@ class Validators {
     return null;
   }
 
-  // Email validasyonu
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'E-posta boş bırakılamaz';
@@ -41,7 +37,6 @@ class Validators {
     return null;
   }
 
-  // Telefon validasyonu (Türkiye)
   static String? phone(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Telefon numarası boş bırakılamaz';
@@ -53,7 +48,6 @@ class Validators {
     return null;
   }
 
-  // Minimum length
   static String? minLength(String? value, int min, {String field = 'Bu alan'}) {
     if (value == null || value.isEmpty) {
       return '$field boş bırakılamaz';
@@ -64,7 +58,6 @@ class Validators {
     return null;
   }
 
-  // Maximum length
   static String? maxLength(String? value, int max, {String field = 'Bu alan'}) {
     if (value != null && value.length > max) {
       return '$field en fazla $max karakter olmalıdır';

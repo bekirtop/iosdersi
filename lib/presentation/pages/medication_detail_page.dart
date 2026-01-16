@@ -6,8 +6,8 @@ import '../state/medication_provider.dart';
 import '../../core/constants.dart';
 
 class MedicationDetailPage extends StatelessWidget {
-  final Medication medication; // Listeden gelen ilk veri
-  final int userId; // Veriyi yenilemek için lazım
+  final Medication medication;
+  final int userId;
 
   const MedicationDetailPage({
     super.key, 
@@ -17,12 +17,8 @@ class MedicationDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SİHİRLİ KISIM: Provider'daki güncel listeyi dinliyoruz.
-    // Eğer 'Aldım'a basarsak liste güncellenir, bu sayfa da anında yenilenir.
     final provider = Provider.of<MedicationProvider>(context);
     
-    // Listeden bu ilacın en güncel halini buluyoruz (ID eşleşmesi ile)
-    // Eğer bulamazsa (silinmişse vs.) parametre olarak geleni kullanır.
     final currentMedication = provider.medications.firstWhere(
       (m) => m.id == medication.id, 
       orElse: () => medication
@@ -41,14 +37,12 @@ class MedicationDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Üst Bilgi Kartı
             _buildInfoCard(currentMedication),
             
             const SizedBox(height: 24),
             const Text("Doz Takvimi", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             
-            // Doz Listesi
             Expanded(
               child: currentMedication.doseSchedules.isEmpty 
                 ? const Center(child: Text("Planlanmış saat yok."))
@@ -100,7 +94,6 @@ class MedicationDetailPage extends StatelessWidget {
   }
 
   Widget _buildDoseItem(BuildContext context, Medication med, MedicationDoseSchedule dose, MedicationProvider provider) {
-    // Saat formatı (Örn: 09:00)
     final timeString = DateFormat('HH:mm').format(dose.scheduledTime);
     final bool isTaken = dose.isTaken;
 
@@ -139,7 +132,6 @@ class MedicationDetailPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 ),
                 onPressed: () {
-                  // Eylem: Doz Alındı İşaretle
                   provider.markDoseAsTaken(med.id, dose.id, userId);
                   
                   ScaffoldMessenger.of(context).showSnackBar(

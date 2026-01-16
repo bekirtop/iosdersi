@@ -15,12 +15,10 @@ class MedicationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Kaç doz alındı hesapla
     final totalDoses = medication.doseSchedules.length;
     final takenDoses = medication.doseSchedules.where((d) => d.isTaken).length;
     final progress = totalDoses > 0 ? takenDoses / totalDoses : 0.0;
     
-    // Bugünkü dozlar
     final today = DateTime.now();
     final todayDoses = medication.doseSchedules.where((dose) {
       return dose.scheduledTime.year == today.year &&
@@ -52,10 +50,8 @@ class MedicationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Row
                 Row(
                   children: [
-                    // Icon Container with gradient
                     Container(
                       width: 56,
                       height: 56,
@@ -78,7 +74,6 @@ class MedicationCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 16),
                     
-                    // Name and Dose
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +102,6 @@ class MedicationCard extends StatelessWidget {
                       ),
                     ),
                     
-                    // Status Badge
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -155,7 +149,6 @@ class MedicationCard extends StatelessWidget {
                 
                 const SizedBox(height: 16),
                 
-                // Frequency Info
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -201,7 +194,6 @@ class MedicationCard extends StatelessWidget {
                 
                 const SizedBox(height: 12),
                 
-                // Progress Bar
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

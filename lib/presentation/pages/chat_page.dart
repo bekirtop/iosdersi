@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'dart:async';
 import '../../core/app_theme.dart';
 import '../../data/services/medication_service.dart';
 import '../state/message_provider.dart';
@@ -23,8 +24,9 @@ class _ChatPageState extends State<ChatPage> {
   final _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isSending = false;
-  int? _patientId;  // Mesajları çekmek için
+  int? _patientId;
   bool _isLoadingPatientId = true;
+  Timer? _timer;
 
   @override
   void initState() {
@@ -42,16 +44,28 @@ class _ChatPageState extends State<ChatPage> {
         _isLoadingPatientId = false;
       });
       
-      // Mesajları patientId ile değil userId ile çekelim
-      // Çünkü Message tablosu User ID kullanıyor
       if (_patientId != null) {
-        Provider.of<MessageProvider>(context, listen: false).fetchMessages(widget.currentUserId);
+        _fetchMessages();
+        _startAutoRefresh();
       }
     }
   }
 
+  void _startAutoRefresh() {
+    _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      if (mounted) {
+        _fetchMessages();
+      }
+    });
+  }
+
+  void _fetchMessages() {
+    Provider.of<MessageProvider>(context, listen: false).fetchMessages(widget.currentUserId);
+  }
+
   @override
   void dispose() {
+    _timer?.cancel();
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -73,10 +87,9 @@ class _ChatPageState extends State<ChatPage> {
     setState(() => _isSending = true);
     final provider = Provider.of<MessageProvider>(context, listen: false);
     
-    // Message tablosu User ID kullanıyor, patient ID değil!
     await provider.sendMessage(
-      widget.currentUserId,  // SenderId (User ID)
-      widget.doctorUserId,   // ReceiverId (User ID)
+      widget.currentUserId,
+      widget.doctorUserId,
       _textController.text.trim(),
     );
     
@@ -191,7 +204,6 @@ class _ChatPageState extends State<ChatPage> {
       ),
       body: Column(
         children: [
-          // Message List
           Expanded(
             child: provider.isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -202,9 +214,6 @@ class _ChatPageState extends State<ChatPage> {
                     itemBuilder: (context, index) {
                       final msg = provider.messages[index];
                       final isMe = msg.senderId == widget.currentUserId;
-                      
-                      // Debug: mesaj gönderen kimliğini görelim
-                      print('📨 Message: ${msg.content.substring(0, msg.content.length > 20 ? 20 : msg.content.length)}... | SenderId: ${msg.senderId} | CurrentUserId: ${widget.currentUserId} | isMe: $isMe');
                       
                       return Align(
                         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -283,7 +292,6 @@ class _ChatPageState extends State<ChatPage> {
                   ),
           ),
 
-          // Input Area
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(

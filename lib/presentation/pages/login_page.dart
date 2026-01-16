@@ -107,7 +107,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Logo Container
                         Hero(
                           tag: 'app_logo',
                           child: Container(
@@ -132,7 +131,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                         ),
                         const SizedBox(height: 32),
                         
-                        // Title
                         Text(
                           "Hoş Geldiniz",
                           style: AppTheme.heading1.copyWith(
@@ -150,7 +148,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                         ),
                         const SizedBox(height: 48),
 
-                        // Login Card
                         Container(
                           padding: const EdgeInsets.all(32),
                           decoration: BoxDecoration(
@@ -167,7 +164,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Username Field
                               CustomTextField(
                                 controller: _usernameController,
                                 label: "Kullanıcı Adı",
@@ -177,7 +173,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                               ),
                               const SizedBox(height: 20),
                               
-                              // Password Field
                               CustomTextField(
                                 controller: _passwordController,
                                 label: "Şifre",
@@ -187,7 +182,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 validator: Validators.password,
                               ),
                               
-                              // Error Message
                               if (authProvider.errorMessage != null) ...[
                                 const SizedBox(height: 16),
                                 Container(
@@ -220,7 +214,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                               
                               const SizedBox(height: 32),
                               
-                              // Login Button
                               AnimatedButton(
                                 text: "GİRİŞ YAP",
                                 icon: Icons.login,
@@ -233,7 +226,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                         
                         const SizedBox(height: 24),
                         
-                        // Footer
                         Text(
                           "© 2025 Hasta Takip Sistemi",
                           style: AppTheme.caption.copyWith(

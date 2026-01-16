@@ -58,33 +58,31 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        toolbarHeight: 80, // <--- Ferahlık için yüksekliği artırdık
-        titleSpacing: 16, // Kenar boşluğu
+        toolbarHeight: 80,
+        titleSpacing: 16,
         title: Row(
           children: [
-            // --- 1. HAVALI AVATAR KUTUSU ---
             Container(
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: AppConstants.primaryColor.withOpacity(0.1), // Hafif mavi zemin
-                borderRadius: BorderRadius.circular(14), // Köşeleri yuvarla
+                color: AppConstants.primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppConstants.primaryColor.withOpacity(0.2)),
               ),
               child: Center(
                 child: Text(
-                  userName.isNotEmpty ? userName[0].toUpperCase() : "?", // Baş harf
+                  userName.isNotEmpty ? userName[0].toUpperCase() : "?",
                   style: const TextStyle(
                     color: AppConstants.primaryColor,
                     fontSize: 24,
-                    fontWeight: FontWeight.w900, // Çok kalın font
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             
-            // --- 2. İSİM VE SELAMLAMA ---
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -98,9 +96,9 @@ class _HomePageState extends State<HomePage> {
                   userName.isNotEmpty ? userName : "Kullanıcı",
                   style: const TextStyle(
                     color: Colors.black87, 
-                    fontWeight: FontWeight.w800, // Kalın
+                    fontWeight: FontWeight.w800,
                     fontSize: 18,
-                    letterSpacing: 0.5, // Harf aralığı
+                    letterSpacing: 0.5,
                   ),
                 ),
               ],
@@ -108,7 +106,6 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         actions: [
-          // BUTONLAR (Tasarımı bozmadan aynen koruduk)
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: Row(
@@ -127,7 +124,6 @@ class _HomePageState extends State<HomePage> {
                   tooltip: "Yan Etki Bildir",
                   onPressed: () async {
                     if (currentUserId != null) {
-                      // Dinamik olarak patient ID'yi bul
                       final medicationService = Provider.of<MedicationProvider>(context, listen: false).medications;
                       Navigator.push(
                         context, 
@@ -166,7 +162,6 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Ufak bir başlık daha ekleyelim listeye geçmeden önce
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -192,27 +187,36 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
                           )
-                        : ListView.builder(
-                            itemCount: medProvider.medications.length,
-                            itemBuilder: (context, index) {
-                              final med = medProvider.medications[index];
-                              return MedicationCard(
-                                medication: med,
-                                onTap: () {
-                                  if (currentUserId != null) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => MedicationDetailPage(
-                                          medication: med,
-                                          userId: currentUserId!,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
-                              );
+                        : RefreshIndicator(
+                            onRefresh: () async {
+                              await _loadData();
+                              if (currentUserId != null) {
+                                await Provider.of<MedicationProvider>(context, listen: false)
+                                    .fetchMedications(currentUserId!);
+                              }
                             },
+                            child: ListView.builder(
+                              itemCount: medProvider.medications.length,
+                              itemBuilder: (context, index) {
+                                final med = medProvider.medications[index];
+                                return MedicationCard(
+                                  medication: med,
+                                  onTap: () {
+                                    if (currentUserId != null) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => MedicationDetailPage(
+                                            medication: med,
+                                            userId: currentUserId!,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                );
+                              },
+                            ),
                           ),
                   ),
                 ],

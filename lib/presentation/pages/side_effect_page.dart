@@ -147,7 +147,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Form Card
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -190,7 +189,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
                   ),
                   const SizedBox(height: 24),
                   
-                  // Description TextField
                   TextField(
                     controller: _descController,
                     decoration: InputDecoration(
@@ -217,7 +215,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
                   ),
                   const SizedBox(height: 24),
                   
-                  // Severity Selection
                   Text("Şiddet Seviyesi:", style: AppTheme.bodyLarge.copyWith(
                     fontWeight: FontWeight.w600,
                   )),
@@ -254,7 +251,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
                   ),
                   const SizedBox(height: 24),
                   
-                  // Submit Button
                   AnimatedButton(
                     text: "BİLDİR",
                     icon: Icons.send,
@@ -266,7 +262,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
 
             const SizedBox(height: 32),
             
-            // History Section
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -290,7 +285,6 @@ class _SideEffectPageState extends State<SideEffectPage> {
             ),
             const SizedBox(height: 16),
 
-            // History List
             provider.isLoading 
               ? const Center(child: CircularProgressIndicator())
               : provider.sideEffects.isEmpty
